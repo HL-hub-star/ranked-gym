@@ -260,7 +260,7 @@ dialog[open]{animation:rise .3s var(--out)}dialog::backdrop{background:#000b}dia
  <section id="addf"><h2 id="addh">Add a friend</h2><div class="panel"><p>Send your friend your code, and paste theirs here. Swap new codes whenever you want to update each other.</p><button class="btn wide" id="copy" style="margin-top:14px">Copy my code</button><textarea id="mycode" readonly aria-label="My code" hidden style="margin-top:10px"></textarea><form id="fa" novalidate style="margin-top:18px;gap:10px"><label for="fcode">Friend's code</label><textarea id="fcode" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="err" id="faerr" role="alert"></p><button class="btn wide ghost">Add friend</button></form><p class="soft small" id="live" style="margin-top:14px"></p></div></section>
  <section><details id="pset"><summary>My player settings</summary><div class="in" id="psetI"></div></details></section></div></div></div>
 
-<div id="v-lifts" class="wrap" hidden><div class="tools" id="tools"><input id="q" type="search" placeholder="Search 253 exercises" aria-label="Search exercises" autocomplete="off"><div class="chips" id="eq"></div></div>
+<div id="v-lifts" class="wrap" hidden><div class="tools" id="tools"><input id="q" type="search" placeholder="Search 289 exercises" aria-label="Search exercises" autocomplete="off"><div class="chips" id="eq"></div></div>
  <p class="soft small" id="count"></p><div id="list"></div>
  <section><details id="cus"><summary>Can't find it? Add your own</summary><form class="in" id="fc" novalidate>
  <label>Name<input id="cn" maxlength="50" autocomplete="off"></label><div class="two"><label>Muscle<select id="cm"></select></label><label>Equipment<select id="ce"></select></label></div>
@@ -271,7 +271,7 @@ dialog[open]{animation:rise .3s var(--out)}dialog::backdrop{background:#000b}dia
 <div id="v-pass" class="wrap" hidden><div class="tabs" id="ptabs"><div></div></div><div id="pbody"></div></div>
 
 <div id="v-profile" class="wrap" hidden><div id="pcard" style="margin-top:14px"></div><section style="padding-top:12px"><div class="body"><form id="f1" novalidate></form><div>
- <details open><summary>How ranks work</summary><div class="in"><p>RP are rank points. Each level runs from 0 to 100 RP, then you move up to the next one. Olympian has no limit.</p><p>Each set becomes an estimated one-rep max, from its weight and reps. That is compared with a solid intermediate lifter of your bodyweight, on the same exercise.</p><p>Age gives a boost under 23 and over 40. Height moves it by up to 5%, because taller lifters move the weight further.</p><p>Every muscle starts with 3 set exercises. Log them all to unlock its rank. If your gym doesn't have one, swap it. Everything else is extra. You can change the 3 to any number from 2 up to all of them. A muscle's rank is the average of that many of your best exercises, so extras can only push it up, and picking a lower number usually gives a higher rank. Your overall rank averages the muscles you have unlocked.</p><p>Exercises you haven't logged show "Est." with that muscle's rank. An estimate never counts towards your ranks. Only your best set on each exercise counts, so a bad day doesn't lower it.</p><p class="soft">Targets are estimates based on published averages for common lifts, and approximations for the rest. Machines differ between gyms, so the same number can feel lighter or heavier. Weighted sets count up to 20 reps.</p></div></details>
+ <details open><summary>How ranks work</summary><div class="in"><p>RP are rank points. Each level runs from 0 to 100 RP, then you move up to the next one. Olympian has no limit.</p><p>Each set becomes an estimated one-rep max, from its weight and reps. That is compared with a solid intermediate lifter of your bodyweight, on the same exercise.</p><p>Age gives a boost under 22 and over 30, and it grows the younger or older you are. Height moves it by up to 5%, because taller lifters move the weight further.</p><p>Every muscle starts with 3 set exercises. Log them all to unlock its rank. If your gym doesn't have one, swap it. Everything else is extra. You can change the 3 to any number from 2 up to all of them. A muscle's rank is the average of that many of your best exercises, so extras can only push it up, and picking a lower number usually gives a higher rank. Your overall rank averages the muscles you have unlocked.</p><p>Exercises you haven't logged show "Est." with that muscle's rank. An estimate never counts towards your ranks. Only your best set on each exercise counts, so a bad day doesn't lower it.</p><p class="soft">Targets are estimates based on published averages for common lifts, and approximations for the rest. Machines differ between gyms, so the same number can feel lighter or heavier. Weighted sets count up to 20 reps.</p></div></details>
  <details><summary>Exercises needed for a rank</summary><div class="in"><p>Set one number for every muscle here, or open a muscle and tap Change number.</p><button class="btn wide ghost" data-need="">Change for every muscle</button></div></details>
  <details><summary>Rename the ranks</summary><form class="in" id="fn"></form></details>
  <details id="move"><summary>Copy my saved sets</summary><div class="in"><p>Copies everything you have logged, so you can paste it into the version with accounts. It includes your body details, so don't send it to anyone.</p><button class="btn wide ghost" id="mv">Copy my sets</button><textarea id="mvc" readonly hidden aria-label="My saved sets"></textarea></div></details>
@@ -299,265 +299,455 @@ dialog[open]{animation:rise .3s var(--out)}dialog::backdrop{background:#000b}dia
 <script>
 /* Every exercise: "Name|equipment|men|women|bodyweight share"
    men / women = a solid intermediate one-rep max in kg, for an 80 kg man and a 63 kg woman.
+   These were set for Ranked Gym on 2027-01-02. Squat, bench and deadlift come from public domain powerlifting results
+   (OpenPowerlifting), a dozen machines were checked against published lab tests, and the rest are our own estimates from those.
+   See rank-weights/method/. Do not copy numbers from other strength sites.
    Dumbbell and kettlebell pairs are per hand. Single-limb lifts are per side.
    Equipment: m machine, p plate-loaded, c cable, d dumbbell, b barbell or bar, s Smith, k kettlebell,
    w bodyweight (added weight optional), a assisted machine (enter the help it gives you).
    For w and a, men / women is the total load including the share of bodyweight that moves. */
 const EXERCISES = {
-chest: `Machine Chest Press|m|96|47
-Incline Machine Press|m|84|40
-Decline Machine Press|m|102|49
-Pec Deck (Machine Fly)|m|85|40
+chest: `Machine Chest Press|m|97|45
+Incline Machine Press|m|84|39
+Decline Machine Press|m|105|49
+Pec Deck (Machine Fly)|m|78|37
 Plate-Loaded Chest Press|p|104|48
-Plate-Loaded Incline Press|p|92|42
-Plate-Loaded Decline Press|p|112|52
-Smith Machine Bench Press|s|94|46
-Smith Machine Incline Press|s|82|40
-Smith Machine Decline Press|s|98|48
-Assisted Dip Machine|a|128|80|1
-Barbell Bench Press|b|98|51
-Incline Barbell Bench Press|b|84|43
-Decline Barbell Bench Press|b|104|52
-Barbell Floor Press|b|92|47
-Dumbbell Bench Press|d|39|20
-Incline Dumbbell Press|d|35|18
-Decline Dumbbell Press|d|40|20
-Dumbbell Floor Press|d|37|19
-Dumbbell Squeeze Press|d|29|15
-Dumbbell Fly|d|23|12
-Incline Dumbbell Fly|d|21|11
-Decline Dumbbell Fly|d|23|12
-Cable Crossover|c|31|15
-Low-to-High Cable Fly|c|24|12
-High-to-Low Cable Fly|c|30|15
-Seated Cable Chest Press|c|74|35
-Chest Dip|w|133|83|1
-Push-Up|w|121|65|0.64
-Incline Push-Up|w|105|56|0.5
-Decline Push-Up|w|130|70|0.72`,
-back: `Lat Pulldown|m|84|49
-Close-Grip Lat Pulldown|m|84|49
-Reverse-Grip Lat Pulldown|m|82|47
-Plate-Loaded Lat Pulldown|p|92|51
-Single-Arm Machine Pulldown|m|44|25
-Machine Row|m|100|53
-Chest-Supported Machine Row|m|92|49
-Plate-Loaded High Row|p|98|52
-Plate-Loaded Low Row|p|104|55
-Plate-Loaded Iso Row (One Arm)|p|54|28
-T-Bar Row Machine|p|90|46
-Pullover Machine|m|80|42
-Machine Shrug|m|150|78
-Back Extension Machine|m|108|68
-Assisted Pull-Up Machine|a|112|70|1
-Assisted Chin-Up Machine|a|115|72|1
-Smith Machine Row|s|86|44
-Smith Machine Shrug|s|138|66
-Seated Cable Row|c|88|50
-Wide-Grip Cable Row|c|82|46
-Single-Arm Cable Row|c|44|24
-Straight-Arm Cable Pulldown|c|46|27
-Cable Pullover|c|45|26
-Cable Shrug|c|112|56
-Barbell Row|b|88|45
-Pendlay Row|b|89|46
-Yates Row|b|98|50
-T-Bar Row|b|88|43
-Seal Row|b|80|41
-Rack Pull|b|188|104
-Barbell Shrug|b|143|66
-Dumbbell Row|d|46|24
-Chest-Supported Dumbbell Row|d|34|18
-Bent-Over Dumbbell Row (Both Arms)|d|36|19
-Dumbbell Pullover|d|36|20
-Dumbbell Shrug|d|50|27
-Renegade Row|d|28|14
-Kettlebell Row|k|40|22
-Pull-Up|w|117|74|1
-Wide-Grip Pull-Up|w|113|71|1
-Chin-Up|w|120|76|1
-Neutral-Grip Pull-Up|w|119|75|1
-Inverted Row|w|90|52|0.6`,
-shoulders: `Machine Shoulder Press|m|77|37
-Plate-Loaded Shoulder Press|p|82|38
-Machine Lateral Raise|m|52|29
-Reverse Pec Deck (Rear Delt Fly)|m|62|33
-Viking Press Machine|p|86|44
-Smith Machine Shoulder Press|s|72|36
-Smith Machine Upright Row|s|60|32
-Cable Lateral Raise|c|14|7.5
-Cable Front Raise|c|24|13
-Cable Rear Delt Fly|c|17|9
-Cable Upright Row|c|58|31
-Face Pull|c|46|26
-Cable External Rotation|c|15|8
-Cable Internal Rotation|c|21|11
-Overhead Barbell Press|b|64|35
-Seated Barbell Shoulder Press|b|67|36
-Push Press|b|82|46
-Behind-the-Neck Press|b|60|32
-Barbell Upright Row|b|58|32
-Barbell Front Raise|b|36|19
-Landmine Press|b|56|30
-Dumbbell Shoulder Press|d|31|16
-Standing Dumbbell Press|d|28|15
-Arnold Press|d|27|14
-Dumbbell Lateral Raise|d|15|8
-Seated Dumbbell Lateral Raise|d|14|7.5
-Dumbbell Front Raise|d|16|9
-Dumbbell Rear Delt Fly|d|16|9
-Dumbbell Upright Row|d|25|13
-Kettlebell Press|k|29|16
-Handstand Push-Up|w|96|60|0.9
-Pike Push-Up|w|92|52|0.68`,
-biceps: `Machine Biceps Curl|m|55|27
-Machine Preacher Curl|m|52|25
-Plate-Loaded Preacher Curl|p|48|23
-Cable Curl|c|48|25
-Rope Hammer Curl|c|45|24
-Single-Arm Cable Curl|c|22|11.5
-High Cable Curl|c|24|12
-Cable Preacher Curl|c|42|21
-Barbell Curl|b|47|24
-EZ-Bar Curl|b|45|24
-EZ-Bar Preacher Curl|b|41|21
-Reverse-Grip Drag Curl|b|38|19
-Spider Curl|b|34|18
-Dumbbell Curl|d|23|12
-Hammer Curl|d|24|13
-Incline Dumbbell Curl|d|20|10.5
-Concentration Curl|d|22|11
-Dumbbell Preacher Curl|d|21|10.5
-Cross-Body Hammer Curl|d|24|13
-Zottman Curl|d|18|9.5`,
-triceps: `Machine Triceps Extension|m|62|32
-Seated Dip Machine|m|112|62
-Machine Triceps Pushdown|m|68|35
-Triceps Pushdown (Bar)|c|52|28
-Triceps Rope Pushdown|c|44|24
-Reverse-Grip Pushdown|c|42|22
-Single-Arm Cable Pushdown|c|22|11.5
-Overhead Cable Extension|c|44|24
-Cable Kickback|c|18|9.5
-Smith Close-Grip Bench Press|s|84|42
-Close-Grip Bench Press|b|87|45
-EZ-Bar Skull Crusher|b|43|22
-JM Press|b|66|33
-Overhead Barbell Extension|b|41|21
-Dumbbell Overhead Extension (One Dumbbell)|d|35|19
-Single-Arm Overhead Extension|d|17|9
-Dumbbell Skull Crusher|d|18|9.5
-Dumbbell Kickback|d|17|9
-Tate Press|d|18|9
-Bench Dip|w|112|68|0.7
-Triceps Dip|w|133|83|1
-Diamond Push-Up|w|108|58|0.64`,
-forearms: `Wrist Curl Machine|m|52|28
-Gripper Machine|p|60|32
-Cable Wrist Curl|c|50|27
-Cable Reverse Curl|c|38|20
-Barbell Wrist Curl|b|57|30
-Reverse Barbell Wrist Curl|b|30|16
-Behind-the-Back Wrist Curl|b|66|34
-Reverse Barbell Curl|b|37|19
-Dumbbell Wrist Curl|d|25|13
-Dumbbell Reverse Wrist Curl|d|13|7
-Dumbbell Reverse Curl|d|17|9`,
-core: `Ab Crunch Machine|m|84|46
-Plate-Loaded Ab Crunch|p|68|36
-Torso Rotation Machine|m|76|42
-Cable Crunch|c|78|43
-Cable Woodchop|c|40|22
-Pallof Press|c|38|21
-Dumbbell Side Bend|d|42|23
-Weighted Russian Twist|d|30|17
-Landmine Rotation|b|44|23
-Hanging Leg Raise|w|46|29|0.35
-Captain's Chair Leg Raise|w|46|30|0.33
-Hanging Knee Raise|w|44|29|0.28
-Lying Leg Raise|w|50|33|0.32
-Sit-Up|w|68|44|0.4
-Decline Sit-Up|w|66|42|0.42
-Crunch|w|58|38|0.28
-Ab Wheel Rollout|w|84|52|0.6`,
-quads: `Leg Press (45° Sled)|p|227|151
-Seated Leg Press|m|172|112
-Vertical Leg Press|p|190|122
-Single-Leg Press|p|117|74
-Leg Extension|m|102|61
-Single-Leg Extension|m|51|30
-Hack Squat Machine|p|152|90
-Pendulum Squat|p|120|72
-V-Squat Machine|p|165|96
-Belt Squat Machine|p|140|84
-Hip Adduction Machine|m|97|69
-Smith Machine Squat|s|129|75
-Smith Machine Front Squat|s|100|59
-Smith Machine Split Squat|s|80|49
-Cable Hip Adduction|c|32|21
-Barbell Back Squat|b|131|76
-Barbell Front Squat|b|106|62
-Barbell Box Squat|b|140|82
-Zercher Squat|b|104|60
-Barbell Lunge|b|91|52
-Barbell Split Squat|b|88|51
-Goblet Squat|d|46|30
-Dumbbell Squat|d|42|25
-Dumbbell Lunge|d|34|20
-Dumbbell Bulgarian Split Squat|d|33|20
-Dumbbell Step-Up|d|30|19
-Kettlebell Front Squat|k|32|20
-Bodyweight Squat|w|180|130|0.85
-Pistol Squat|w|94|66|0.88`,
-hamstrings: `Seated Leg Curl|m|80|49
-Lying Leg Curl|m|66|37
-Standing Leg Curl|m|36|21
-Plate-Loaded Leg Curl|p|60|34
-Glute-Ham Raise|w|78|47|0.6
-Nordic Curl|w|76|46|0.7
-Smith Machine Romanian Deadlift|s|122|72
-Cable Leg Curl|c|28|17
-Barbell Deadlift|b|152|87
-Sumo Deadlift|b|159|92
-Trap Bar Deadlift|b|161|96
-Romanian Deadlift|b|127|75
-Stiff-Leg Deadlift|b|125|73
-Deficit Deadlift|b|145|84
-Good Morning|b|80|46
-Dumbbell Romanian Deadlift|d|45|28
-Dumbbell Deadlift|d|52|32
-Single-Leg Dumbbell Deadlift|d|33|21
-Kettlebell Deadlift|k|78|50`,
-glutes: `Hip Thrust Machine|p|155|112
-Glute Kickback Machine|m|72|52
-Glute Drive Machine|p|160|115
-Hip Abduction Machine|m|92|71
-Standing Hip Abduction Machine|m|54|40
-Multi-Hip Machine|m|60|43
-Smith Machine Hip Thrust|s|140|99
-Smith Machine Reverse Lunge|s|80|50
-Cable Glute Kickback|c|32|22
-Cable Hip Abduction|c|25|17
-Cable Pull-Through|c|74|49
-Barbell Hip Thrust|b|143|99
-Barbell Glute Bridge|b|146|100
-Dumbbell Hip Thrust (One Dumbbell)|d|58|42
-Dumbbell Reverse Lunge|d|33|20
-Kettlebell Swing|k|42|27
-45° Back Extension|w|94|62|0.55
-Bodyweight Glute Bridge|w|120|88|0.6`,
-calves: `Standing Calf Raise Machine|m|152|92
-Seated Calf Raise Machine|p|96|60
-Leg Press Calf Raise|p|205|130
-Donkey Calf Raise Machine|m|160|98
-Tibialis Raise Machine|p|36|23
-Smith Machine Calf Raise|s|148|87
-Barbell Calf Raise|b|140|80
-Seated Barbell Calf Raise|b|92|56
-Dumbbell Calf Raise|d|46|28
-Single-Leg Dumbbell Calf Raise|d|34|21
-Bodyweight Calf Raise|w|172|124|0.95`
+Plate-Loaded Incline Press|p|93|43
+Plate-Loaded Decline Press|p|113|53
+Smith Machine Bench Press|s|93|44
+Smith Machine Incline Press|s|80|37
+Smith Machine Decline Press|s|99|47
+Assisted Dip Machine|a|119|72|1
+Barbell Bench Press|b|95|44
+Incline Barbell Bench Press|b|79|37
+Decline Barbell Bench Press|b|101|47
+Barbell Floor Press|b|88|41
+Dumbbell Bench Press|d|38|17.5
+Incline Dumbbell Press|d|33|15
+Decline Dumbbell Press|d|39|18
+Dumbbell Floor Press|d|36|16.5
+Dumbbell Squeeze Press|d|27|12.5
+Dumbbell Fly|d|20|10
+Incline Dumbbell Fly|d|18|9
+Decline Dumbbell Fly|d|20|10
+Cable Crossover|c|27|13
+Low-to-High Cable Fly|c|21|10.5
+High-to-Low Cable Fly|c|27|13
+Seated Cable Chest Press|c|68|32
+Chest Dip|w|122|74|1
+Push-Up|w|111|60|0.64
+Incline Push-Up|w|100|58|0.5
+Decline Push-Up|w|115|61|0.72
+Converging Chest Press Machine|m|92|43
+Plate-Loaded Flat Bench Press|p|108|50
+Plate-Loaded Decline Fly|p|76|36
+Seated Cable Fly|c|26|12.5
+Single-Arm Cable Chest Press|c|30|14`,
+back: `Lat Pulldown|m|86|46
+Close-Grip Lat Pulldown|m|87|46.5
+Reverse-Grip Lat Pulldown|m|84|45
+Plate-Loaded Lat Pulldown|p|84|45
+Single-Arm Machine Pulldown|m|44|23.5
+Machine Row|m|92|48
+Chest-Supported Machine Row|m|86|45
+Plate-Loaded High Row|p|94|49
+Plate-Loaded Low Row|p|100|52
+Plate-Loaded Iso Row (One Arm)|p|52|27
+T-Bar Row Machine|p|82|42
+Pullover Machine|m|74|39
+Machine Shrug|m|140|70
+Back Extension Machine|m|105|63
+Assisted Pull-Up Machine|a|108|68|1
+Assisted Chin-Up Machine|a|111|70|1
+Smith Machine Row|s|84|43
+Smith Machine Shrug|s|135|66
+Seated Cable Row|c|88|46.5
+Wide-Grip Cable Row|c|82|43
+Single-Arm Cable Row|c|43|22.5
+Straight-Arm Cable Pulldown|c|42|23
+Cable Pullover|c|41|22.5
+Cable Shrug|c|108|54
+Barbell Row|b|84|43
+Pendlay Row|b|80|41
+Yates Row|b|92|47
+T-Bar Row|b|82|41
+Seal Row|b|74|38
+Rack Pull|b|190|115
+Barbell Shrug|b|138|67
+Dumbbell Row|d|42|21.5
+Chest-Supported Dumbbell Row|d|32|16.5
+Bent-Over Dumbbell Row (Both Arms)|d|34|17.5
+Dumbbell Pullover|d|34|18
+Dumbbell Shrug|d|46|23.5
+Renegade Row|d|26|13
+Kettlebell Row|k|38|19.5
+Pull-Up|w|110|69|1
+Wide-Grip Pull-Up|w|106|67|1
+Chin-Up|w|113|72|1
+Neutral-Grip Pull-Up|w|112|71|1
+Inverted Row|w|83|50|0.6
+Diverging Lat Pulldown Machine|m|82|44
+Diverging Seated Row Machine|m|88|46
+Plate-Loaded Seated Row|p|96|50
+Plate-Loaded Incline Lever Row|p|80|41
+Wide-Grip Lat Pulldown|m|84|45
+Kneeling Cable Lat Pulldown|c|76|40.5`,
+shoulders: `Machine Shoulder Press|m|74|36
+Plate-Loaded Shoulder Press|p|78|37
+Machine Lateral Raise|m|46|24
+Reverse Pec Deck (Rear Delt Fly)|m|56|29
+Viking Press Machine|p|80|39
+Smith Machine Shoulder Press|s|68|33
+Smith Machine Upright Row|s|56|29
+Cable Lateral Raise|c|12|6.5
+Cable Front Raise|c|21|11
+Cable Rear Delt Fly|c|14|7.5
+Cable Upright Row|c|54|28
+Face Pull|c|42|23
+Cable External Rotation|c|12|6.5
+Cable Internal Rotation|c|19|10
+Overhead Barbell Press|b|60|29
+Seated Barbell Shoulder Press|b|63|30
+Push Press|b|76|38
+Behind-the-Neck Press|b|55|26.5
+Barbell Upright Row|b|54|28
+Barbell Front Raise|b|31|16
+Landmine Press|b|52|26
+Dumbbell Shoulder Press|d|27|13
+Standing Dumbbell Press|d|25|12
+Arnold Press|d|24|11.5
+Dumbbell Lateral Raise|d|13|6.5
+Seated Dumbbell Lateral Raise|d|12|6
+Dumbbell Front Raise|d|14|7.5
+Dumbbell Rear Delt Fly|d|14|7.5
+Dumbbell Upright Row|d|23|12
+Kettlebell Press|k|26|12.5
+Handstand Push-Up|w|86|54|0.9
+Pike Push-Up|w|80|47|0.68
+Converging Shoulder Press Machine|m|70|34
+Plate-Loaded Lateral Raise|p|40|21`,
+biceps: `Machine Biceps Curl|m|52|25
+Machine Preacher Curl|m|48|23
+Plate-Loaded Preacher Curl|p|44|21
+Cable Curl|c|45|22
+Rope Hammer Curl|c|43|21
+Single-Arm Cable Curl|c|21|10.5
+High Cable Curl|c|21|10.5
+Cable Preacher Curl|c|38|18.5
+Barbell Curl|b|43|21
+EZ-Bar Curl|b|42|20.5
+EZ-Bar Preacher Curl|b|37|18
+Reverse-Grip Drag Curl|b|36|17
+Spider Curl|b|31|15
+Dumbbell Curl|d|20|10
+Hammer Curl|d|22|11
+Incline Dumbbell Curl|d|18|9
+Concentration Curl|d|19|9.5
+Dumbbell Preacher Curl|d|18|9
+Cross-Body Hammer Curl|d|22|11
+Zottman Curl|d|16|8
+Single-Arm Machine Biceps Curl|m|25|12
+Plate-Loaded Biceps Curl|p|46|22`,
+triceps: `Machine Triceps Extension|m|56|28
+Seated Dip Machine|m|108|56
+Machine Triceps Pushdown|m|62|31
+Triceps Pushdown (Bar)|c|48|24
+Triceps Rope Pushdown|c|41|21
+Reverse-Grip Pushdown|c|37|18.5
+Single-Arm Cable Pushdown|c|20|10
+Overhead Cable Extension|c|39|20
+Cable Kickback|c|14|7
+Smith Close-Grip Bench Press|s|83|39
+Close-Grip Bench Press|b|83|39
+EZ-Bar Skull Crusher|b|39|19
+JM Press|b|58|27
+Overhead Barbell Extension|b|37|18
+Dumbbell Overhead Extension (One Dumbbell)|d|32|16.5
+Single-Arm Overhead Extension|d|15|7.5
+Dumbbell Skull Crusher|d|16|8
+Dumbbell Kickback|d|13|6.5
+Tate Press|d|15|7.5
+Bench Dip|w|106|66|0.7
+Triceps Dip|w|122|74|1
+Diamond Push-Up|w|89|48|0.64
+Plate-Loaded Triceps Extension|p|50|25
+Plate-Loaded Seated Dip|p|114|59`,
+forearms: `Wrist Curl Machine|m|46|24
+Gripper Machine|p|55|28
+Cable Wrist Curl|c|45|23
+Cable Reverse Curl|c|34|17.5
+Barbell Wrist Curl|b|50|26
+Reverse Barbell Wrist Curl|b|26|13.5
+Behind-the-Back Wrist Curl|b|58|30
+Reverse Barbell Curl|b|33|16.5
+Dumbbell Wrist Curl|d|22|11.5
+Dumbbell Reverse Wrist Curl|d|11|6
+Dumbbell Reverse Curl|d|15|7.5`,
+core: `Ab Crunch Machine|m|76|42
+Plate-Loaded Ab Crunch|p|64|35
+Torso Rotation Machine|m|68|38
+Cable Crunch|c|72|40
+Cable Woodchop|c|36|20
+Pallof Press|c|33|18.5
+Dumbbell Side Bend|d|38|21
+Weighted Russian Twist|d|26|14.5
+Landmine Rotation|b|40|21
+Hanging Leg Raise|w|42|28.5|0.35
+Captain's Chair Leg Raise|w|43|30|0.33
+Hanging Knee Raise|w|40|27.5|0.28
+Lying Leg Raise|w|46|32|0.32
+Sit-Up|w|67|48|0.4
+Decline Sit-Up|w|62|43|0.42
+Crunch|w|56|40|0.28
+Ab Wheel Rollout|w|74|48|0.6`,
+quads: `Leg Press (45° Sled)|p|245|152
+Seated Leg Press|m|180|112
+Vertical Leg Press|p|195|120
+Single-Leg Press|p|120|74
+Leg Extension|m|104|64
+Single-Leg Extension|m|50|31
+Hack Squat Machine|p|155|91
+Pendulum Squat|p|115|68
+V-Squat Machine|p|168|97
+Belt Squat Machine|p|140|83
+Hip Adduction Machine|m|92|65
+Smith Machine Squat|s|136|78
+Smith Machine Front Squat|s|106|60
+Smith Machine Split Squat|s|78|46
+Cable Hip Adduction|c|28|19
+Barbell Back Squat|b|140|79
+Barbell Front Squat|b|113|64
+Barbell Box Squat|b|143|82
+Zercher Squat|b|104|59
+Barbell Lunge|b|86|49
+Barbell Split Squat|b|84|48
+Goblet Squat|d|42|26
+Dumbbell Squat|d|40|23
+Dumbbell Lunge|d|31|18
+Dumbbell Bulgarian Split Squat|d|30|17.5
+Dumbbell Step-Up|d|28|17
+Kettlebell Front Squat|k|30|18
+Bodyweight Squat|w|181|128|0.85
+Pistol Squat|w|89|63|0.88
+Perfect Squat Machine|p|150|88
+Squat and Lunge Machine|p|130|77
+Plate-Loaded Leg Extension|p|92|56
+Split Squat Machine|p|78|46
+Step-Up Machine|m|62|38
+Standing Hip Adduction Machine|m|48|34`,
+hamstrings: `Seated Leg Curl|m|84|51
+Lying Leg Curl|m|68|41
+Standing Leg Curl|m|34|20.5
+Plate-Loaded Leg Curl|p|60|36
+Glute-Ham Raise|w|72|49|0.6
+Nordic Curl|w|67|45|0.7
+Smith Machine Romanian Deadlift|s|118|71
+Cable Leg Curl|c|26|16
+Barbell Deadlift|b|158|97
+Sumo Deadlift|b|162|101
+Trap Bar Deadlift|b|168|103
+Romanian Deadlift|b|126|77
+Stiff-Leg Deadlift|b|118|72
+Deficit Deadlift|b|146|89
+Good Morning|b|76|45
+Dumbbell Romanian Deadlift|d|42|26
+Dumbbell Deadlift|d|48|30
+Single-Leg Dumbbell Deadlift|d|30|19
+Kettlebell Deadlift|k|72|45
+Kneeling Leg Curl Machine|p|32|19.5
+Deadlift Machine|p|152|94`,
+glutes: `Hip Thrust Machine|p|160|110
+Glute Kickback Machine|m|64|45
+Glute Drive Machine|p|165|113
+Hip Abduction Machine|m|88|67
+Standing Hip Abduction Machine|m|50|38
+Multi-Hip Machine|m|56|41
+Smith Machine Hip Thrust|s|150|103
+Smith Machine Reverse Lunge|s|78|47
+Cable Glute Kickback|c|28|19.5
+Cable Hip Abduction|c|20|14.5
+Cable Pull-Through|c|68|45
+Barbell Hip Thrust|b|155|106
+Barbell Glute Bridge|b|160|109
+Dumbbell Hip Thrust (One Dumbbell)|d|54|38
+Dumbbell Reverse Lunge|d|31|18.5
+Kettlebell Swing|k|36|23
+45° Back Extension|w|85|61|0.55
+Bodyweight Glute Bridge|w|115|86|0.6
+Booty Builder V8 Hip Thrust|m|150|103
+Booty Builder Standing Hip Thrust|p|112|78
+Hip Thrust Machine (Weight Stack)|m|150|103
+Plate-Loaded Glute Kickback|p|68|47
+Multi-Angle Glute Press|p|112|77
+Pendulum Hip Press|p|115|79
+Reverse Lunge Machine|p|76|46
+Plate-Loaded Standing Hip Abduction|p|46|35
+Reverse Hyperextension Machine|p|92|60`,
+calves: `Standing Calf Raise Machine|m|145|88
+Seated Calf Raise Machine|p|88|54
+Leg Press Calf Raise|p|210|130
+Donkey Calf Raise Machine|m|150|92
+Tibialis Raise Machine|p|32|20
+Smith Machine Calf Raise|s|142|87
+Barbell Calf Raise|b|132|80
+Seated Barbell Calf Raise|b|86|52
+Dumbbell Calf Raise|d|42|26
+Single-Leg Dumbbell Calf Raise|d|30|18.5
+Bodyweight Calf Raise|w|165|120|0.95
+Calf Extension Machine (Seated, Straight Legs)|m|155|95
+Seated Leg Press Calf Press|m|172|106`
 };
+/* Added 2027-01-02. They fill a slot only after every older exercise, so nobody's set exercises change. */
+const LATER=new Set(["converging-chest-press-machine", "plate-loaded-flat-bench-press", "plate-loaded-decline-fly", "seated-cable-fly", "single-arm-cable-chest-press", "diverging-lat-pulldown-machine", "diverging-seated-row-machine", "plate-loaded-seated-row", "plate-loaded-incline-lever-row", "wide-grip-lat-pulldown", "kneeling-cable-lat-pulldown", "converging-shoulder-press-machine", "plate-loaded-lateral-raise", "single-arm-machine-biceps-curl", "plate-loaded-biceps-curl", "plate-loaded-triceps-extension", "plate-loaded-seated-dip", "perfect-squat-machine", "squat-and-lunge-machine", "plate-loaded-leg-extension", "split-squat-machine", "step-up-machine", "standing-hip-adduction-machine", "kneeling-leg-curl-machine", "deadlift-machine", "booty-builder-v8-hip-thrust", "booty-builder-standing-hip-thrust", "hip-thrust-machine-weight-stack", "plate-loaded-glute-kickback", "multi-angle-glute-press", "pendulum-hip-press", "reverse-lunge-machine", "plate-loaded-standing-hip-abduction", "reverse-hyperextension-machine", "calf-extension-machine-seated-straight-legs", "seated-leg-press-calf-press"]);
+/* Extra words the search knows, such as the name on the machine. Everything listed here is a PureGym machine or is in the
+   ranges PureGym buys (Matrix, Precor, Booty Builder), so searching "puregym" finds them all. */
+const ALIAS={"machine-chest-press":"puregym matrix precor aura versa discovery seated multi press",
+"incline-machine-press":"puregym matrix versa multi press",
+"decline-machine-press":"puregym precor",
+"pec-deck-machine-fly":"puregym matrix precor aura ultra versa pectoral pec fly rear delt",
+"plate-loaded-chest-press":"puregym matrix magnum precor discovery vertical bench press",
+"plate-loaded-incline-press":"puregym matrix magnum precor discovery incline bench press",
+"plate-loaded-decline-press":"puregym matrix magnum precor discovery vertical decline bench press",
+"smith-machine-bench-press":"puregym matrix magnum precor",
+"smith-machine-incline-press":"puregym matrix magnum precor",
+"smith-machine-decline-press":"puregym matrix magnum precor",
+"assisted-dip-machine":"puregym matrix aura versa chin dip assist",
+"cable-crossover":"puregym matrix magnum adjustable crossover flyes",
+"low-to-high-cable-fly":"puregym matrix adjustable pulley",
+"high-to-low-cable-fly":"puregym matrix adjustable pulley",
+"seated-cable-chest-press":"puregym matrix adjustable pulley",
+"converging-chest-press-machine":"puregym matrix aura ultra versa",
+"plate-loaded-flat-bench-press":"puregym matrix magnum supine bench press",
+"plate-loaded-decline-fly":"puregym matrix magnum decline pec fly",
+"seated-cable-fly":"puregym flyes",
+"single-arm-cable-chest-press":"puregym matrix adjustable pulley",
+"lat-pulldown":"puregym matrix precor aura versa magnum lateral pull down",
+"close-grip-lat-pulldown":"puregym matrix precor",
+"reverse-grip-lat-pulldown":"puregym matrix precor",
+"plate-loaded-lat-pulldown":"puregym matrix magnum precor discovery lat pull down",
+"single-arm-machine-pulldown":"puregym matrix diverging",
+"machine-row":"puregym matrix precor aura versa discovery seated row",
+"chest-supported-machine-row":"puregym matrix precor seated row",
+"plate-loaded-high-row":"puregym matrix magnum",
+"plate-loaded-low-row":"puregym matrix magnum precor discovery",
+"plate-loaded-iso-row-one-arm":"puregym matrix magnum lateral",
+"t-bar-row-machine":"puregym matrix magnum",
+"back-extension-machine":"puregym matrix precor aura ultra versa low back",
+"assisted-pull-up-machine":"puregym matrix aura versa chin dip assist",
+"assisted-chin-up-machine":"puregym matrix aura versa dip assist",
+"smith-machine-row":"puregym matrix precor",
+"smith-machine-shrug":"puregym matrix precor",
+"seated-cable-row":"puregym matrix magnum low row",
+"wide-grip-cable-row":"puregym matrix magnum low row",
+"single-arm-cable-row":"puregym matrix adjustable pulley",
+"straight-arm-cable-pulldown":"puregym matrix adjustable pulley",
+"cable-pullover":"puregym matrix adjustable pulley",
+"cable-shrug":"puregym matrix adjustable pulley",
+"diverging-lat-pulldown-machine":"puregym matrix aura ultra versa",
+"diverging-seated-row-machine":"puregym matrix aura ultra versa",
+"plate-loaded-seated-row":"puregym matrix magnum precor discovery",
+"plate-loaded-incline-lever-row":"puregym matrix magnum precor discovery chest supported",
+"wide-grip-lat-pulldown":"puregym matrix precor",
+"kneeling-cable-lat-pulldown":"puregym",
+"machine-shoulder-press":"puregym matrix precor aura discovery",
+"plate-loaded-shoulder-press":"puregym matrix magnum precor discovery",
+"machine-lateral-raise":"puregym matrix precor aura ultra",
+"reverse-pec-deck-rear-delt-fly":"puregym matrix precor aura ultra versa",
+"smith-machine-shoulder-press":"puregym matrix precor",
+"smith-machine-upright-row":"puregym matrix precor",
+"cable-lateral-raise":"puregym matrix adjustable pulley",
+"cable-front-raise":"puregym matrix adjustable pulley",
+"cable-rear-delt-fly":"puregym matrix adjustable pulley",
+"cable-upright-row":"puregym matrix adjustable pulley",
+"face-pull":"puregym matrix adjustable pulley cable",
+"cable-external-rotation":"puregym matrix adjustable pulley",
+"cable-internal-rotation":"puregym matrix adjustable pulley",
+"converging-shoulder-press-machine":"puregym matrix aura ultra versa",
+"plate-loaded-lateral-raise":"puregym matrix magnum seated lateral raise",
+"machine-biceps-curl":"puregym matrix precor aura ultra versa arm curl bicep dependent",
+"machine-preacher-curl":"puregym matrix precor arm curl bicep",
+"plate-loaded-preacher-curl":"puregym matrix magnum elevated bicep",
+"cable-curl":"puregym matrix adjustable pulley bicep",
+"rope-hammer-curl":"puregym matrix adjustable pulley",
+"single-arm-cable-curl":"puregym matrix adjustable pulley",
+"high-cable-curl":"puregym matrix adjustable pulley",
+"cable-preacher-curl":"puregym matrix",
+"single-arm-machine-biceps-curl":"puregym matrix ultra independent bicep",
+"plate-loaded-biceps-curl":"puregym matrix varsity magnum precor discovery elevated bicep",
+"machine-triceps-extension":"puregym matrix precor aura ultra versa tricep",
+"seated-dip-machine":"puregym matrix precor aura ultra versa discovery triceps press tricep",
+"machine-triceps-pushdown":"puregym matrix magnum tricep",
+"triceps-pushdown-bar":"puregym matrix magnum tricep cable",
+"triceps-rope-pushdown":"puregym matrix tricep cable",
+"reverse-grip-pushdown":"puregym matrix tricep cable",
+"single-arm-cable-pushdown":"puregym matrix tricep",
+"overhead-cable-extension":"puregym matrix tricep",
+"cable-kickback":"puregym matrix tricep",
+"smith-close-grip-bench-press":"puregym matrix precor",
+"plate-loaded-triceps-extension":"puregym matrix varsity tricep",
+"plate-loaded-seated-dip":"puregym precor discovery tricep",
+"cable-wrist-curl":"puregym matrix",
+"cable-reverse-curl":"puregym matrix",
+"ab-crunch-machine":"puregym matrix precor aura ultra versa abdominal",
+"plate-loaded-ab-crunch":"puregym matrix magnum ab crunch bench abdominal",
+"torso-rotation-machine":"puregym matrix precor aura ultra rotary torso",
+"cable-crunch":"puregym matrix",
+"cable-woodchop":"puregym matrix",
+"pallof-press":"puregym matrix cable",
+"captain-s-chair-leg-raise":"puregym matrix magnum vkr knee raise",
+"leg-press-45-sled":"puregym matrix magnum precor discovery angled 45 degree",
+"seated-leg-press":"puregym matrix precor aura ultra versa discovery",
+"single-leg-press":"puregym matrix precor",
+"leg-extension":"puregym matrix precor aura ultra versa discovery",
+"single-leg-extension":"puregym matrix precor",
+"hack-squat-machine":"puregym matrix magnum precor discovery booty builder multi leg press",
+"v-squat-machine":"puregym booty builder precor squat machine",
+"belt-squat-machine":"puregym matrix magnum booty builder",
+"hip-adduction-machine":"puregym matrix precor aura ultra versa hip adductor inner thigh",
+"smith-machine-squat":"puregym matrix magnum precor",
+"smith-machine-front-squat":"puregym matrix precor",
+"smith-machine-split-squat":"puregym matrix precor bulgarian",
+"cable-hip-adduction":"puregym matrix adductor",
+"perfect-squat-machine":"puregym matrix varsity lever",
+"squat-and-lunge-machine":"puregym matrix magnum squat/lunge",
+"plate-loaded-leg-extension":"puregym matrix varsity magnum precor discovery reclining",
+"split-squat-machine":"puregym booty builder",
+"step-up-machine":"puregym booty builder",
+"standing-hip-adduction-machine":"puregym booty builder adductor",
+"seated-leg-curl":"puregym matrix precor aura ultra versa discovery hamstring",
+"lying-leg-curl":"puregym matrix precor aura ultra discovery prone hamstring",
+"plate-loaded-leg-curl":"puregym matrix varsity precor discovery prone hamstring",
+"glute-ham-raise":"puregym matrix magnum glute ham bench",
+"smith-machine-romanian-deadlift":"puregym matrix precor",
+"cable-leg-curl":"puregym matrix",
+"kneeling-leg-curl-machine":"puregym matrix magnum hamstring single leg",
+"deadlift-machine":"puregym booty builder",
+"hip-thrust-machine":"puregym booty builder platinum v4 precor glutebuilder elite plate loaded",
+"glute-kickback-machine":"puregym matrix precor ultra versa glute extension kick back booty builder",
+"glute-drive-machine":"puregym booty builder",
+"hip-abduction-machine":"puregym matrix precor aura ultra versa hip abductor outer thigh",
+"standing-hip-abduction-machine":"puregym booty builder abductor",
+"smith-machine-hip-thrust":"puregym matrix precor",
+"smith-machine-reverse-lunge":"puregym matrix precor",
+"cable-glute-kickback":"puregym matrix kick back",
+"cable-hip-abduction":"puregym matrix abductor",
+"cable-pull-through":"puregym matrix",
+"45-back-extension":"puregym matrix magnum back extension bench booty builder",
+"booty-builder-v8-hip-thrust":"puregym bootybuilder weight stack",
+"booty-builder-standing-hip-thrust":"puregym bootybuilder",
+"hip-thrust-machine-weight-stack":"puregym matrix ultra",
+"plate-loaded-glute-kickback":"puregym matrix magnum glute trainer",
+"multi-angle-glute-press":"puregym booty builder",
+"pendulum-hip-press":"puregym booty builder",
+"reverse-lunge-machine":"puregym booty builder",
+"plate-loaded-standing-hip-abduction":"puregym matrix magnum booty builder hip abductor multi 3d",
+"reverse-hyperextension-machine":"puregym matrix magnum reverse back extension hyper",
+"standing-calf-raise-machine":"puregym matrix magnum precor",
+"seated-calf-raise-machine":"puregym matrix magnum precor discovery",
+"leg-press-calf-raise":"puregym matrix magnum precor",
+"smith-machine-calf-raise":"puregym matrix precor",
+"calf-extension-machine-seated-straight-legs":"puregym matrix ultra",
+"seated-leg-press-calf-press":"puregym matrix versa aura"};
 
 </script>
 <script>
@@ -716,7 +906,7 @@ const leagues={
   async leave(id,own){await net(endL(id,own));dropL(id)},
   share(){for(const id in LG)pushRanks(id)}};
 function askJoin(){const j=gotL();if(!j||document.querySelector('dialog[open]'))return;const[id,code]=j.split('.');if(LG[id]){putL('');api.openLeague(id);return}
-  api.ask('Join this league?','Members will see your player name, your ranks and your best lifts. They never see your body weight, height or age.','Join',async()=>{
+  api.ask('Join this league?','Members will see your player name and your ranks. Only your friends can see your weights and reps.','Join',async()=>{
     const p=await api.ready(),b=fs.batch();b.set(L(id,'/joins/'+me),{code,at:stamp()});b.set(L(id,'/members/'+me),p);b.set(mineL(id),{at:stamp()});
     try{await net(b.commit());putL('')}catch(e){if(e.code==='permission-denied')putL('');throw e.code==='permission-denied'?say2('That league link has expired. Ask for a new one.'):e}
     const d=(await L(id).get()).data();LG[id]??={n:d.name,own:false,m:{[me]:p},owner:d.owner};Object.assign(LG[id],{n:d.name,kind:d.kind});tell();api.openLeague(id);api.toast(`You joined ${d.name}`)},'Not now',()=>putL(''))}
@@ -729,7 +919,8 @@ async function countW(k,over){const base=cfg.emulator?'http://127.0.0.1:8085':'h
   if(!r.ok)throw new Error('count '+r.status);return +(await r.json())[0].result.aggregateFields.n.integerValue}
 const world={
   async place(k,v){const[all,above]=await Promise.all([countW(k,-1),v==null?0:countW(k,v)]);return{all,above}},
-  async top(k){return(await fs.collection('world').orderBy(wf(k),'desc').limit(50).get({source:'server'})).docs.map(d=>[d.id,d.data()])},
+  // n players from the top, or the n after the last one already shown. last is empty when nobody is left
+  async list(k,n,after){let q=fs.collection('world').orderBy(wf(k),'desc');if(after)q=q.startAfter(after);const D=(await q.limit(n+1).get({source:'server'})).docs,S=D.slice(0,n);return{top:S.map(d=>[d.id,d.data()]),last:D.length>n?S[n-1]:null}},
   async share(p){const v=p&&p.o!=null?{n:p.n,o:cap(p.o),m:Object.fromEntries(Object.entries(p.m).map(([a,b])=>[a,cap(b)]))}:null,s=v?sig(v):'-';if(s===wsig)return;
     const r=fs.doc('world/'+me);wsig=s;try{await settle(v?r.set(v):r.delete())}catch(e){wsig='';throw e}}};
 
@@ -742,23 +933,26 @@ const paid=()=>fs.doc('paid/'+me).onSnapshot(d=>api.paid(d.data()),()=>{});
 
 /* friends */
 const stamp=()=>firebase.firestore.FieldValue.serverTimestamp(), rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
+// a friend added a moment ago can be refused until the link has reached the server, so try again a few times
+function watchF(f,n){subs[f]=fs.doc('players/'+f).onSnapshot(d=>{if(d.exists)live[f]=d.data();else delete live[f];api.friends({...live})},
+  ()=>{delete live[f];delete subs[f];api.friends({...live});if(n<6)setTimeout(()=>{if(myFriends[f]&&!subs[f])watchF(f,n+1)},700*2**n)})}
 function friends(){fs.collection(`links/${me}/friends`).onSnapshot(s=>{const now={};s.docs.forEach(d=>now[d.id]=1);myFriends=now;
     for(const f in subs)if(!now[f]){subs[f]();delete subs[f];delete live[f]}
-    for(const f in now)if(!subs[f])subs[f]=fs.doc('players/'+f).onSnapshot(d=>{if(d.exists)live[f]=d.data();else delete live[f];api.friends({...live})},()=>{delete live[f];delete subs[f];api.friends({...live})});
+    for(const f in now)if(!subs[f])watchF(f,0);
     api.friends({...live})},()=>{})}
 async function code(fresh){const r=fs.doc('invites/'+me),d=await r.get();if(d.exists&&!fresh)return d.data().code;const c=rnd();await r.set({code:c});return c}
 async function accept(){const j=got();if(!j||!api.hasProfile())return;const i=j.lastIndexOf('.'),f=j.slice(0,i),c=j.slice(i+1);put('');if(f===me||myFriends[f])return;
-  try{const b=fs.batch();b.set(fs.doc(`links/${f}/friends/${me}`),{code:c,at:stamp()});b.set(fs.doc(`links/${me}/friends/${f}`),{at:stamp()});await b.commit();location.hash='friends';api.toast("You're friends now")}
+  try{const b=fs.batch();b.set(fs.doc(`links/${f}/friends/${me}`),{code:c,at:stamp()});b.set(fs.doc(`links/${me}/friends/${f}`),{at:stamp()});await b.commit();await api.ready().catch(()=>{});location.hash='friends';api.toast("You're friends now")}
   catch(e){if(e.code==='permission-denied')api.toast('That invite link has expired. Ask for a new one.');else put(j)}}
 async function remove(k){const f=k;const b=fs.batch();b.delete(fs.doc(`links/${me}/friends/${f}`));b.delete(fs.doc(`links/${f}/friends/${me}`));b.set(fs.doc('invites/'+me),{code:rnd()});await b.commit();link=null}
 let link=null;
 function panels(){
   // replace code swapping with one invite link
-  const add=$('copy').closest('section');add.innerHTML=`<h2>Invite a friend</h2><div class="panel"><p>Send this link. They sign up with their email and you both land on each other's leaderboard.</p><button class="btn wide" id="inv" style="margin-top:14px">Send invite link</button><input id="invl" readonly hidden aria-label="Invite link" style="margin-top:10px"><p class="soft small" style="margin-top:12px">Anyone with the link can add you and see your player name and ranks. Removing a friend also turns off your old link.</p></div>`;
+  const add=$('copy').closest('section');add.innerHTML=`<h2>Invite a friend</h2><div class="panel"><p>Send this link. They sign up with their email and you both land on each other's leaderboard.</p><button class="btn wide" id="inv" style="margin-top:14px">Send invite link</button><input id="invl" readonly hidden aria-label="Invite link" style="margin-top:10px"><p class="soft small" style="margin-top:12px">Anyone with the link can add you and see your player name and ranks, plus your best weights and reps if you share them. Removing a friend also turns off your old link.</p></div>`;
   const make=async()=>link=`${location.origin}${location.pathname}?join=${me}.${await code()}`;make().catch(()=>{});
   $('inv').onclick=async()=>{const show=t=>{$('invl').hidden=false;$('invl').value=t;$('invl').select()};
     try{const u=link||await make();if(navigator.share)await navigator.share({title:'Ranked Gym',text:'Think you can out-rank me?',url:u});else{await navigator.clipboard.writeText(u);api.toast('Link copied')}}catch(e){if(e?.name==='AbortError')return;if(link)show(link);else api.toast("Can't make a link right now. Check your internet.")}};
-  $('fjp').textContent="Pick a player name to get on the leaderboard. Only friends you add see it, with your ranks. Other players never see your body weight, height or age.";
+  $('ps').checked=true;$('fjp').textContent="Pick a player name to get on the leaderboard. Friends you add see it, with your ranks and best lifts. Other players never see your body weight, height or age.";
   $('f1').parentNode.lastElementChild.insertAdjacentHTML('beforeend',`<details><summary>Bring over sets from the old app</summary><form class="in" data-imp><p>In the old app, open Profile, then Copy my saved sets. Paste it here.</p><textarea aria-label="Copied sets"></textarea><p class="err" role="alert"></p><button class="btn wide ghost">Bring them over</button></form></details>
   <details><summary>Account</summary><div class="in"><p id="acc"></p><button class="btn wide ghost" id="out">Log out</button><form id="del" style="gap:10px;margin-top:10px" novalidate><label>Password, to delete your account<input id="dpw" type="password" autocomplete="current-password"></label><p class="err" id="derr" role="alert"></p><button class="btn wide" style="background:#c3263f;color:#fff">Delete my account and everything in it</button></form></div></details>`);
   $('start').querySelector('.form').insertAdjacentHTML('beforeend',`<section><details><summary>Used the old app? Bring your sets</summary><form class="in" data-imp><p>In the old app, open Profile, then Copy my saved sets. Paste it here and you can skip the form.</p><textarea aria-label="Copied sets"></textarea><p class="err" role="alert"></p><button class="btn wide ghost">Bring them over</button></form></details></section>`);
@@ -776,7 +970,14 @@ function panels(){
       await fs.doc('looks/'+me).delete().catch(()=>{});
       await u.delete()}catch(x){$('derr').textContent=x.code?.startsWith('auth/')?say(x):"Couldn't delete everything. Try again."}b.disabled=false})}
 
-window.RankedCloud={leagues,world,look,name:()=>pname||auth.currentUser?.displayName||'Player',remove,
+// the phone's copy can wrongly remember "no profile". Ask the server directly, and if there is one, drop the copy and load again
+async function stale(path){try{
+  const r=await fetch(`${cfg.emulator?'http://127.0.0.1:8085':'https://firestore.googleapis.com'}/v1/projects/${cfg.projectId}/databases/(default)/documents/${path}`,{headers:{Authorization:'Bearer '+await auth.currentUser.getIdToken()},signal:AbortSignal.timeout?.(6000)});
+  if(!r.ok||!(await r.json()).fields?.kg||sessionStorage.getItem('rg-heal'))return false;
+  if(!await Promise.race([fs.waitForPendingWrites().then(()=>1),new Promise(z=>setTimeout(z,4000))]))return false;
+  sessionStorage.setItem('rg-heal','1');await fs.terminate();await fs.clearPersistence();location.reload();return true}catch{return false}}
+
+window.RankedCloud={stale,leagues,world,look,name:()=>pname||auth.currentUser?.displayName||'Player',remove,
   async start(a){api=a;
     if(!ready){$('load').innerHTML='<section><h2>Almost ready</h2><p>Accounts are not connected yet.</p></section>';return}
     try{await fs.enablePersistence({synchronizeTabs:true});persist=true}catch{}
@@ -850,7 +1051,7 @@ biceps:['dumbbell-curl','hammer-curl','machine-preacher-curl'],triceps:['triceps
 core:['ab-crunch-machine','cable-crunch','hanging-knee-raise'],quads:['leg-press-45-sled','leg-extension','hack-squat-machine'],hamstrings:['seated-leg-curl','lying-leg-curl','dumbbell-romanian-deadlift'],
 glutes:['hip-thrust-machine','hip-abduction-machine','glute-kickback-machine'],calves:['standing-calf-raise-machine','seated-calf-raise-machine','leg-press-calf-raise']};
 // what fills a slot nobody picked: the usual three, then machines, then the rest
-const OF={};for(const m in MU){const L=BASE.filter(x=>x.m===m),k=x=>/[mp]/.test(x.e)?0:1;OF[m]=[...new Set([...MUST[m],...L.sort((a,b)=>k(a)-k(b)).map(x=>x.id)])]}
+const OF={};for(const m in MU){const L=BASE.filter(x=>x.m===m),k=x=>LATER.has(x.id)?2:/[mp]/.test(x.e)?0:1;OF[m]=[...new Set([...MUST[m],...L.sort((a,b)=>k(a)-k(b)).map(x=>x.id)])]}
 const cap=(m,n)=>Math.max(2,Math.min(OF[m].length,Math.round(n)||3)), need=m=>cap(m,S.p?.need?.[m]??3);
 // a slot can be swapped when the gym doesn't have that machine
 const must=m=>{const a=S.p?.must?.[m],R=[];for(let i=0,n=need(m);i<n;i++){let id=BY[a?.[i]]?.m===m?a[i]:OF[m][i];if(R.includes(id))id=OF[m].find(x=>!R.includes(x));R.push(id)}return R}, done=m=>must(m).filter(i=>best[i]).length;
@@ -860,11 +1061,15 @@ function slots(m,n){const R=must(m);if(n<=R.length){const keep=[...R].sort((a,b)
 const topAvg=(m,n)=>{const v=Object.values(best).filter(b=>ex(b.x).m===m).map(b=>b.s).sort((a,b)=>b-a).slice(0,n);return v.length?v.reduce((a,b)=>a+b)/v.length:null};
 
 /* ---------- scoring ---------- */
-const AGE=[[14,1.23],[15,1.18],[16,1.13],[17,1.08],[18,1.06],[19,1.04],[20,1.03],[22,1.01],[23,1],[40,1],[45,1.055],[50,1.13],[55,1.225],[60,1.34],[65,1.48],[70,1.645],[80,2.05]];
-const ageF=a=>{if(a<=14)return 1.23;for(let i=1;i<AGE.length;i++)if(a<=AGE[i][0]){const[x,y]=AGE[i-1],[u,v]=AGE[i];return y+(v-y)*(a-x)/(u-x)}return 2.05};
+// share of peak strength at each age, for the same bodyweight, from 500,000 raw powerlifting results (OpenPowerlifting, public domain)
+const AGE={m:[[10,.52],[11,.57],[12,.62],[13,.67],[14,.735],[15,.8],[16,.85],[17,.895],[18,.93],[19,.955],[20,.97],[21,.985],[22,1],[30,1],[35,.98],[40,.955],[45,.93],[50,.9],[55,.865],[60,.82],[65,.75],[70,.69],[75,.635],[80,.57],[90,.46],[100,.37]],
+f:[[10,.6],[11,.66],[12,.72],[13,.765],[14,.805],[15,.84],[16,.87],[17,.905],[18,.935],[19,.96],[20,.977],[21,.99],[22,1],[30,1],[35,.97],[40,.945],[45,.92],[50,.885],[55,.84],[60,.79],[65,.725],[70,.675],[75,.6],[80,.535],[90,.43],[100,.34]]};
+const ageF=(a,f)=>{const A=AGE[f?'f':'m'];if(a<=A[0][0])return 1/A[0][1];for(let i=1;i<A.length;i++)if(a<=A[i][0]){const[x,y]=A[i-1],[u,v]=A[i];return 1/(y+(v-y)*(a-x)/(u-x))}return 1/A[A.length-1][1]};
 const ageNow=()=>S.p.age+Math.max(0,new Date().getFullYear()-(S.p.ageY||new Date().getFullYear()));
-const boost=()=>{const p=S.p,h=p.cm/(p.sex==='f'?164:177);return ageF(ageNow())*Math.max(.95,Math.min(1.05,Math.sqrt(h)))};
-const std=(x,bw)=>(S.p.sex==='f'?x.F*Math.pow(bw/63,.67):x.M*Math.pow(bw/80,.67))/boost(); // load worth score 1
+const boost=()=>{const p=S.p,h=p.cm/(p.sex==='f'?164:177);return ageF(ageNow(),p.sex==='f')*Math.max(.95,Math.min(1.05,Math.sqrt(h)))};
+// strength rises with bodyweight, but more slowly for heavy lifters and for women
+const bwF=(bw,f)=>{const[r,t,a,b]=f?[63,80,.59,.28]:[80,100,.69,.37];return Math.pow(Math.min(bw,t)/r,a)*Math.pow(Math.max(bw,t)/t,b)};
+const std=(x,bw)=>{const f=S.p.sex==='f';return(f?x.F:x.M)*bwF(bw,f)/boost()}; // load worth score 1
 const mult=(x,r)=>r<=1?1:1+(x.f?r:Math.min(r,20))/30;
 const load=(x,w,bw)=>x.e==='w'?x.f*bw+w:x.e==='a'?Math.max(0,x.f*bw-w):w;
 const score=(x,w,r,bw)=>load(x,w,bw)*mult(x,r)/std(x,bw);
@@ -1020,7 +1225,7 @@ const daysBack=n=>{const d=new Date(),mo=(d.getDay()+6)%7;return Array.from({len
 
 // search forgives a typo or two: "dumbell" and "dumhled" still find dumbbells
 const dist=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
-const hit=(x,w,loose)=>{const t=(x.n+' '+MU[x.m]+' '+EQ[x.e]).toLowerCase().replace(/-/g,' ');return t.includes(w)||slug(x.n).includes(w)||w.length>3&&t.replace(/ /g,'').includes(w)||loose&&w.length>3&&t.split(/[^a-z0-9]+/).some(k=>k.length>3&&dist(w,k)<=(w.length>5&&w.slice(0,3)===k.slice(0,3)?4:w.length>5?2:1))};
+const hit=(x,w,loose)=>{const t=(x.n+' '+MU[x.m]+' '+EQ[x.e]).toLowerCase().replace(/-/g,' ');return t.includes(w)||slug(x.n).includes(w)||w.length>2&&!x.own&&!!ALIAS[x.id]?.includes(w)||w.length>3&&t.replace(/ /g,'').includes(w)||loose&&w.length>3&&t.split(/[^a-z0-9]+/).some(k=>k.length>3&&dist(w,k)<=(w.length>5&&w.slice(0,3)===k.slice(0,3)?4:w.length>5?2:1))};
 const words=v=>v.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
 function liftsView(){
   $('eq').innerHTML=FIL.map(([k,n])=>`<button data-e="${k}" aria-pressed="${S.eq===k}">${n}</button>`).join('');
@@ -1068,11 +1273,13 @@ function histView(){
 let liveP={},canLive=false,meId=null,lbKey='o',sentP='';
 const clip=v=>typeof v==='number'&&isFinite(v)?Math.max(0,Math.min(9,v)):null, r3=v=>Math.round(v*1000)/1000;
 // what others get: a name, ranks and, only if switched on, weight and reps. Never body details.
-function pack(){const p=S.p.player,l={};Object.values(best).filter(b=>BY[b.x]).sort((a,b)=>b.s-a.s).slice(0,25).forEach(b=>l[b.x]=p.show?[r3(b.s),Math.round(b.w*100)/100,b.r]:[r3(b.s)]);
+function pack(){const p=S.p.player,l={};Object.values(best).filter(b=>BY[b.x]).sort((a,b)=>b.s-a.s).slice(0,CLOUD?400:25).forEach(b=>l[b.x]=p.show?[r3(b.s),Math.round(b.w*100)/100,b.r]:[r3(b.s)]);
   return{...(CLOUD?{}:{c:look()}),v:1,i:p.pid,n:p.name,o:over==null?null:r3(over),m:Object.fromEntries(Object.entries(mus).map(([k,v])=>[k,r3(v)])),l}}
+// leagues can hold people who aren't friends, so they get ranks and no lifts at all
+const packL=()=>({...pack(),l:{}});
 function clean(d){if(!d||typeof d!=='object'||typeof d.n!=='string'||!d.n.trim())return null;const m={},l={};
   for(const k in MU){const v=clip(d.m?.[k]);if(v!=null)m[k]=v}
-  for(const k of Object.keys(d.l||{}).slice(0,40)){const a=d.l[k],v=Array.isArray(a)?clip(a[0]):null;if(BY[k]&&v!=null)l[k]=a[1]>=0&&a[1]<=1000&&a[2]>=1&&a[2]<=500?[v,+a[1],Math.round(a[2])]:[v]}
+  for(const k of Object.keys(d.l||{}).slice(0,400)){const a=d.l[k],v=Array.isArray(a)?clip(a[0]):null;if(BY[k]&&v!=null)l[k]=a[1]>=0&&a[1]<=1000&&a[2]>=1&&a[2]<=500?[v,+a[1],Math.round(a[2])]:[v]}
   return{i:/^[a-z0-9]{6,24}$/.test(d.i)?d.i:'',n:d.n.trim().slice(0,18),o:clip(d.o),m,l,c:lookOk(d.c)}}
 const enc=o=>'RG1.'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=c=>{try{const m=/RG1\.([\w-]+)/.exec(String(c).replace(/\s+/g,''));return clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt()))))}catch{return null}};
@@ -1083,7 +1290,7 @@ const val=(p,k)=>k==='o'?p.o:p.m[k];
 const stand=(top,V,n)=>top.length?[1,0,2].map(i=>{const f=top[i];return f?`<button class="pl p${i+1}" data-vs="${esc(f.k)}" style="${vars(V(f))}">${em(stepOf(V(f)))}<strong>${esc(f.me?'You':f.n)}</strong>${tag(lookOf(f).t)}<span class="small">${esc(sname(stepOf(V(f))))}</span><b>${n(f,i)}</b></button>`:'<span></span>'}).join(''):'';
 const lbRow=(f,n,v)=>`<button class="lb${lookOf(f).b?' bn':''}" data-vs="${esc(f.k)}" style="${bBack(lookOf(f).b)}"><b${n>999?' style="font-size:15px"':n>99?' style="font-size:19px"':''}>${n||''}</b>${em(v==null?null:stepOf(v))}<span><strong>${esc(f.n)}</strong>${tag(lookOf(f).t)}${f.me?'<span class="small soft">You</span>':''}</span><span class="r"${v==null?'':` style="color:${mix(cc(v),'#ffffff',.25)}"`}>${v==null?'Unranked':`${esc(sname(stepOf(v)))}<br>${rp(v)} RP`}</span></button>`;
 /* world ranking: everyone who chose to join, by overall rank or by one muscle */
-const WD={},WP={},WAGE=120000;
+const WD={},WP={},WAGE=120000,WN=50; // WN: players loaded at a time
 const worldP=t=>(t||[]).map(([u,d])=>{const f=clean(d);return f&&(u===meId&&S.p.player?.world?{...clean(pack()),me:1,k:'me'}:{...f,k:'w:'+u})}).filter(Boolean);
 const mineAt=k=>{const v=k==='o'?over:mus[k];return v==null?null:Math.min(4,r3(v))};
 // one place lookup or list at a time for each board, kept for two minutes
@@ -1099,13 +1306,15 @@ const GLOBE='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3
 function worldCta(){if(!CLOUD||!S.p.player)return '';placeW('o');const t=placeTxt('o');return `<button class="panel cta" data-lg="w">${GLOBE}<span><strong>${t?t.h:'World ranking'}</strong><span class="soft small">${t?t.s:'See where you rank'}</span></span><b>${S.p.player.world?'See':'Join'}</b></button>`}
 function worldView(){const k=lbKey,V=f=>val(f,k),inn=!!S.p.player.world;lgHtml=$('lgp').innerHTML='';
   if(!CLOUD){field($('pod'),null);$('lbf').hidden=$('stand').hidden=true;$('board').innerHTML=`<section><h2>World ranking</h2><div class="panel"><p>This starts when the sign-up version is online. Everyone who joins gets a place in the world, overall and for every muscle.</p></div></section>`;return}
-  fetchW(WD,k,`${inn}|${inn?mineAt(k):''}`,async()=>({top:await CLOUD.world.top(k)}));placeW(k);
-  const d=WD[k],L=worldP(d?.top).filter(f=>V(f)!=null).sort((a,b)=>V(b)-V(a)),n=f=>L.findIndex(x=>V(x)===V(f))+1,t=placeTxt(k),me=L.find(f=>f.me),top=L.slice(0,3);field($('pod'),top[0]?V(top[0]):null);
+  fetchW(WD,k,`${inn}|${inn?mineAt(k):''}`,()=>CLOUD.world.list(k,Math.max(WN,Math.min(500,WD[k]?.top?.length||0))));placeW(k);
+  const d=WD[k],L=worldP(d?.top).filter(f=>V(f)!=null).sort((a,b)=>V(b)-V(a)),N=new Map(),n=f=>N.get(f),t=placeTxt(k),me=L.find(f=>f.me),top=L.slice(0,3),all=Math.max(WP[k]?.all||0,L.length);L.forEach((f,i)=>N.set(f,i&&V(L[i-1])===V(f)?N.get(L[i-1]):i+1));field($('pod'),top[0]?V(top[0]):null);
   const msg=x=>`<p style="grid-column:1/4;padding:20px 0 30px;text-align:center;font-weight:600">${x}</p>`;
   $('stand').innerHTML=stand(top,V,n)||msg(!d?.top?(d?.bad?"Can't load the world ranking. Check your internet.":'Loading the world ranking'):'Nobody is ranked here yet');
   $('board').innerHTML=`<div class="panel lgc" style="margin-top:18px"><div class="hd"><h2>${t?t.h:'Your world place'}</h2></div><p class="soft">${t?t.s:WP[k]?.bad?"Can't load your place right now.":'Working it out'}</p>${inn?'':`<button class="btn wide" data-win>Join the world ranking</button><p class="soft small">Everyone on Ranked Gym will see your player name and ranks. You can leave any time.</p>`}</div>`
-    +L.slice(3).map(f=>lbRow(f,n(f),V(f))).join('')+(inn&&!me&&t?.n&&d?.top?lbRow({...people()[0]},t.n,mineAt(k)):'')
+    +(L.length?`<div class="hd" style="margin-top:22px"><h2>${k==='o'?'All players':`Best ${MU[k].toLowerCase()}`}</h2><span class="soft small">${n0(all)} player${all===1?'':'s'}</span></div>`:'')+L.map(f=>lbRow(f,n(f),V(f))).join('')+(d?.last?`<button class="btn wide ghost" data-wmore style="margin-top:14px">Show more players</button>`:'')+(inn&&!me&&t?.n&&d?.top?lbRow({...people()[0]},t.n,mineAt(k)):'')
     +(L.length?`<p class="soft small" style="margin-top:16px">Players log their own lifts, so nobody checks these ranks.</p>`:'')}
+async function moreW(b){const k=lbKey,d=WD[k];if(!d?.last||d.busy)return;b.disabled=true;
+  try{const r=await CLOUD.world.list(k,WN,d.last),h=new Set(d.top.map(x=>x[0]));if(WD[k]===d){d.top=[...d.top,...r.top.filter(x=>!h.has(x[0]))];d.last=r.last}if(S.tab==='friends'&&lg==='w'&&lbKey===k)render()}catch{b.disabled=false;toast("Can't load more players. Check your internet.")}}
 async function setWorld(on){await CLOUD.world.share(on?pack():null);await store.profile({player:{world:on}});for(const o of[WD,WP])for(const k in o)delete o[k];render()}
 /* leagues: with accounts they are shared and live, otherwise a private list kept in the profile */
 let liveL={},lg='',lgHtml='';
@@ -1118,8 +1327,13 @@ const MYL={
 const LG=()=>CLOUD?CLOUD.leagues:MYL;
 function leagues(){const P=people();
   if(!CLOUD)return Object.entries(S.p.leagues||{}).filter(([,g])=>g&&g.n).map(([id,g])=>({id,n:String(g.n),own:1,open:g.t==='regular',P:P.filter(p=>p.me||p.i&&g.f?.[p.i])}));
-  return Object.entries(liveL).map(([id,g])=>({id,n:String(g.n).slice(0,24),own:g.own,by:g.by,open:g.kind==='regular',P:[P[0],...Object.entries(g.m).filter(([u])=>u!==meId).map(([u,d])=>{const f=clean(d);return f&&{...f,k:'l:'+u,live:1}}).filter(Boolean)]}))}
-const league=()=>leagues().find(g=>g.id===lg), who=k=>k[0]==='w'?worldP(WD[lbKey]?.top).find(p=>p.k===k):(league()?.P||people()).find(p=>p.k===k);
+  return Object.entries(liveL).map(([id,g])=>({id,n:String(g.n).slice(0,24),own:g.own,by:g.by,open:g.kind==='regular',P:[P[0],...Object.entries(g.m).filter(([u])=>u!==meId).map(([u,d])=>{const f=clean(d);return f&&{...f,l:{},k:'l:'+u,live:1}}).filter(Boolean)]}))}
+const league=()=>leagues().find(g=>g.id===lg), isMate=k=>CLOUD?!!liveP[k.slice(2)]:people().some(p=>p.k===k&&!p.me);
+// lifts only ever come from a friend's own card, which the database gives to friends alone
+const who=k=>{const f=k[0]==='w'?worldP(WD[lbKey]?.top).find(p=>p.k===k):(league()?.P||people()).find(p=>p.k===k);return f&&!f.me&&CLOUD&&isMate(k)?{...f,l:clean(liveP[k.slice(2)])?.l||{}}:f};
+function liftList(f,k){const n=esc(f.n),L=Object.entries(f.l).sort((a,b)=>b[1][0]-a[1][0]),open=L.some(([,v])=>v.length>1);
+  if(!f.me&&!isMate(k))return `<div><h2 style="margin-bottom:4px">Lifts</h2><p class="soft">Only friends can see ${n}'s weights and reps.</p></div>`;
+  return `<div id="fl"><h2 style="margin-bottom:4px">${f.me?'Your best lifts':'Best lifts'}</h2><p class="soft small">${!L.length?`${f.me?'You have':`${n} has`} not logged any lifts yet.`:f.me?(open?'Your friends see these weights and reps.':'Your friends see these ranks, but not your weights and reps.'):open?`The best set ${n} has logged on each exercise.`:`${n} keeps weights and reps private, so you see ranks only.`}</p>${Object.keys(MU).map(m=>{const G=L.filter(([i])=>BY[i].m===m);return G.length?`<h3 style="margin:16px 0 2px">${MU[m]}</h3>${G.map(([i,v])=>`<div class="mu">${em(stepOf(v[0]))}<span><span class="hd"><strong>${esc(BY[i].n)}</strong>${v.length>1?`<b style="white-space:nowrap">${esc(setTxt(BY[i],{w:v[1],r:v[2]}))}</b>`:''}</span><span class="small" style="color:${mix(cc(v[0]),'#ffffff',.25)}">${esc(sname(stepOf(v[0])))}</span></span></div>`).join('')}`:''}).join('')}</div>`}
 function friendsView(){const p=S.p.player;$('fjoin').hidden=!!p;$('fmain').hidden=!p;const from=p?$('lgj'):$('lgp');if(from.innerHTML){from.innerHTML='';lgHtml=''}if(!p){field($('jhead'),over);leaguePanel(null,true,$('lgj'));return}
   const G=leagues(),g=G.find(x=>x.id===lg),neu=lg==='+',wld=lg==='w';if(!g&&!neu&&!wld)lg='';
   const sl=$('lgs').scrollLeft;$('lgs').innerHTML=[['','All friends'],['w','World'],...G.map(x=>[x.id,x.n]),['+','+ Create league']].map(([k,n])=>`<button data-lg="${esc(k)}" aria-pressed="${lg===k}">${esc(n)}</button>`).join('');$('lgs').scrollLeft=sl;
@@ -1127,7 +1341,7 @@ function friendsView(){const p=S.p.player;$('fjoin').hidden=!!p;$('fmain').hidde
   if(neu){field($('pod'),null);$('board').innerHTML='';return}
   $('lbf').innerHTML=[['o','Overall'],...Object.entries(MU)].map(([k,n])=>`<button data-lb="${k}" aria-pressed="${lbKey===k}">${n}</button>`).join('');
   if(!CLOUD)$('live').textContent=canLive?'Friends who save inside this app appear on the leaderboard by themselves, no code needed.':'';
-  if(!$('psetI').contains(document.activeElement))$('psetI').innerHTML=`<form id="fp2" novalidate><label>Player name<input id="pn2" maxlength="18" autocomplete="off" value="${esc(p.name)}"></label><label class="tick"><input type="checkbox" id="ps2"${p.show?' checked':''}><span>Show the weight and reps of my best lifts<span class="soft small" style="display:block">From those, someone could roughly work out what you weigh.</span></span></label><button class="btn wide">Save</button></form>${p.world?'<button class="btn wide ghost" data-wout>Leave the world ranking</button>':''}<button class="btn wide ghost" id="leave">Leave the leaderboard</button>`;
+  if(!$('psetI').contains(document.activeElement))$('psetI').innerHTML=`<form id="fp2" novalidate><label>Player name<input id="pn2" maxlength="18" autocomplete="off" value="${esc(p.name)}"></label><label class="tick"><input type="checkbox" id="ps2"${p.show?' checked':''}><span>Show friends the weight and reps of my best lifts<span class="soft small" style="display:block">${CLOUD?'Only people you added as friends, never the world or a league. ':''}From those, someone could roughly work out what you weigh.</span></span></label><button class="btn wide">Save</button></form>${p.world?'<button class="btn wide ghost" data-wout>Leave the world ranking</button>':''}<button class="btn wide ghost" id="leave">Leave the leaderboard</button>`;
   if(wld){worldView();return}
   const L=(g?g.P:people()).sort((a,b)=>(val(b,lbKey)??-1)-(val(a,lbKey)??-1));
   const V=f=>val(f,lbKey),R=L.filter(f=>V(f)!=null),top=R.slice(0,3),rest=L.filter(f=>!top.includes(f)),mi=R.findIndex(f=>f.me);field($('pod'),top[0]?V(top[0]):null);
@@ -1156,6 +1370,16 @@ $('lgp').addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if('inv' in d)CLOUD.leagues.invite(g.id,$('lgl'));
   else if(d.add){b.disabled=true;try{await LG().add(g.id,d.add);b.blur();render();toast('Added to the league')}catch(z){b.disabled=false;toast(fail(z))}}
   else if('out' in d)ask(g.own?`Delete ${g.n}?`:`Leave ${g.n}?`,g.own?(CLOUD?'It disappears for every member. Nobody loses their ranks.':'Your friends and ranks stay.'):"Members won't see your ranks any more. You need a new invite to come back.",g.own?'Delete league':'Leave league',async()=>{await LG().leave(g.id,g.own);pickLeague('');toast(g.own?'League deleted':'You left the league')})});
+// asked once: whether friends see weights and reps, and whether to be on the world leaderboard
+let fresh1=false,welcomed=false;
+function welcome(){if(!CLOUD||!fresh1||welcomed||!S.p?.kg||S.p.asked||!/rank|friends/.test(S.tab)||document.querySelector('dialog[open]')||/INPUT|TEXTAREA/.test(document.activeElement?.tagName))return;welcomed=true;const p=S.p.player;
+  pop(`<h2 id="vt" style="padding-right:50px">Friends and world leaderboard</h2><p class="soft">Choose what other players can see. You can change this any time in Friends, under your player settings.</p><form id="wf" novalidate>${p?'':`<label>Player name<input id="wfn" maxlength="18" autocomplete="off" value="${esc(CLOUD.name())}"></label>`}
+  <label class="tick"><input type="checkbox" id="wfs" checked><span>Show friends my best weight and reps<span class="soft small" style="display:block">Only people you added as friends. From those, they could roughly work out what you weigh.</span></span></label>
+  <label class="tick"><input type="checkbox" id="wfw"${p?.world===false?'':' checked'}><span>Put me on the world leaderboard<span class="soft small" style="display:block">Everyone on Ranked Gym sees your player name and ranks, never your lifts or body details.</span></span></label>
+  <p class="err" role="alert"></p><button class="btn wide">Save</button><button type="button" class="btn wide ghost" id="wfx">Not now</button></form>`);
+  $('wfx').onclick=()=>{store.profile({asked:1}).catch(()=>{});shut($('vs'))};
+  $('wf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.btn'),er=e.target.querySelector('.err'),name=p?p.name:$('wfn').value.trim(),show=$('wfs').checked,world=$('wfw').checked;if(!name){er.textContent='Pick a player name.';return}b.disabled=true;
+    try{await store.profile({player:{name,show,pid:S.p.player?.pid||uid()}});await sync();await setWorld(world);await store.profile({asked:1});shut($('vs'));render();toast('Saved')}catch(z){er.textContent=fail(z);b.disabled=false}}}
 // one dialog for player sheets, comparisons and questions
 let onShut=null; // runs when the person closes the dialog themselves, not when a screen change does
 function pop(html,cls=''){onShut=null;$('vs').className=cls;$('vb').innerHTML=html;if(!$('vs').open)$('vs').showModal();$('vs').scrollTop=0}
@@ -1166,6 +1390,7 @@ function player(k){const f=who(k),g=league();if(!f)return;const o=f.o,nm=o==null
   const kick=g?(g.own&&!f.me?`<button class="btn wide ghost" id="kick">Remove from ${esc(g.n)}</button>`:''):!f.me&&(CLOUD||!f.live)&&mate?`<button class="btn wide ghost" data-unf="${esc(k.slice(2))}">Remove friend</button>`:'';
   pop(`<div class="ph${lk.g?'':' slab'}" style="${vars(o)};${gBack(lk.g)}"><div class="${lk.b?'np':'nm0'}" style="${bBack(lk.b)}"><span><h2 id="vt">${esc(f.me?`${f.n} (you)`:f.n)}</h2>${tag(lk.t)}</span></div><div class="hero"><div class="fig" id="pf">${bodySvg(FRONT,{mus:f.m})}</div><div class="stat">${em(o==null?null:stepOf(o))}<h3 style="--n:${longest(nm)}">${esc(nm)}</h3><p class="rp hi">${o==null?'No muscle unlocked yet':`${rp(o)} RP overall`}</p><button id="pfl">See back</button></div></div></div>
   <div><h2 style="margin-bottom:4px">Muscle ranks</h2>${Object.keys(MU).map(m=>{const s=f.m[m];return `<div class="mu">${s==null?LOCK:em(stepOf(s))}<span><span class="hd"><strong>${MU[m]}</strong><span class="small" style="color:${s==null?'var(--soft)':mix(cc(s),'#ffffff',.25)}">${s==null?'Not unlocked yet':`${esc(sname(stepOf(s)))}, ${rp(s)} RP`}</span></span>${s==null?'':`<span class="bar" style="display:block;--c:${cc(s)}"><i style="width:${prog(s)*100}%"></i></span>`}</span></div>`}).join('')}</div>
+  ${liftList(f,k)}
   ${f.me?'<button class="btn wide" id="mine">My player settings</button>':`<button class="btn wide" data-cmp="${esc(k)}">Compare with me</button>`}${kick}`,'sheet');
   $('pfl').onclick=()=>{rear=!rear;const e=$('pf');e.innerHTML=bodySvg(rear?BACK:FRONT,{mus:f.m});e.classList.remove('turn');void e.offsetWidth;e.classList.add('turn');$('pfl').textContent=rear?'See front':'See back'};
   if(f.me)$('mine').onclick=()=>{$('vs').close();$('pset').open=true;$('pset').scrollIntoView({behavior:'smooth',block:'center'})};
@@ -1280,7 +1505,7 @@ $('vs').addEventListener('close',()=>document.body.append($('toast')));$('dlg').
 const fail=e=>e?.say?e.say:e?.code==='quota_exceeded'?'Storage is full. Delete some old sets and try again.':e?.code==='invalid_argument'?'You can look at this page but not save to it.':"Couldn't save. Check your connection and try again.";
 // everything saved, as text, to carry to the version with accounts
 const b64=o=>btoa(Array.from(new TextEncoder().encode(JSON.stringify(o)),c=>String.fromCharCode(c)).join(''));
-const exportAll=()=>{const{friends,player,leagues,...p}=S.p;return'RGT1.'+b64({p,days:S.days})};
+const exportAll=()=>{const{friends,player,leagues,asked,...p}=S.p;return'RGT1.'+b64({p,days:S.days})};
 function readAll(t){try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(/RGT1\.([A-Za-z0-9+/=]+)/.exec(String(t).replace(/\s+/g,''))[1]),c=>c.charCodeAt())));
   const N=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,i=o.p,p={};
   if(N(i.kg,25,350)&&N(i.cm,100,240)&&N(i.age,10,100)&&/^[mf]$/.test(i.sex))Object.assign(p,{kg:i.kg,cm:i.cm,age:i.age,ageY:N(i.ageY,2020,2100)?i.ageY:new Date().getFullYear(),sex:i.sex,unit:i.unit==='lb'?'lb':'kg',hu:i.hu==='ft'?'ft':'cm'});else return null;
@@ -1305,9 +1530,12 @@ function dbStore(db,me){
   store={put:(d,id,v)=>serial(async()=>{await up(dc.doc(d),!!S.days[d],{sets:{[id]:v}},{d,sets:{[id]:v}});applyDay(d,id,v);sync()}),profile:p=>serial(async()=>{await up(pd,!!S.p,p,p);applyP(p);if(p.kg)sync()}),bulk:async o=>{for(const d in o.days)await serial(async()=>{const e=o.days[d];await up(dc.doc(d),!!S.days[d],{sets:e},{d,sets:e});S.days[d]=merge(S.days[d]||{d,sets:{}},{sets:e})});await store.profile(o.p)},share:o=>{CLOUD?.leagues.share();CLOUD?.world.share(S.p.player?.world?o:null).catch(()=>{});return o?db.doc('players/'+me).set(o):db.doc('players/'+me).delete()}};
   canLive=true;meId=me;
   let gp=false,gd=false,timer=setTimeout(()=>note(S.ready?'This may be out of date. Trying to reconnect.':"Can't reach your saved lifts yet. Still trying."),10000);
-  const fresh={},ok=(k,s)=>{if(!s.metadata.fromCache)fresh[k]=1;if(fresh.p&&fresh.d){clearTimeout(timer);note('')}if(gp&&gd){S.ready=true;booted?render():boot()}};
+  const fresh={},ok=(k,s)=>{if(!s.metadata.fromCache)fresh[k]=1;const now=fresh.p&&fresh.d;if(now){clearTimeout(timer);note('')}const first=now&&!fresh1;if(first&&CLOUD){fresh1=true;const w=setInterval(()=>{welcome();if(welcomed)clearInterval(w)},700)}else if(first)fresh1=true;if(gp&&gd){S.ready=true;booted?render():boot();if(first&&CLOUD)sync()}};
   const dead=()=>{clearTimeout(timer);note('Saved lifts are unavailable right now. Close the page and open it again.')};
-  pd.onSnapshot(s=>{if(!s.exists&&s.metadata.fromCache)return;S.p=s.exists?s.data():null;gp=true;derive();ok('p',s)},dead);
+  pd.onSnapshot(s=>{if(!s.exists&&(s.metadata.fromCache||CLOUD&&S.p?.kg))return; // a late "nothing here yet" must not undo a profile that was just made
+    const use=()=>{S.p=s.exists?s.data():null;gp=true;derive();ok('p',s)};
+    if(s.exists||!CLOUD||S.p)return use();
+    CLOUD.stale(`data/users/${me}/profile`).then(z=>{if(!z&&!S.p)use()})},dead);
   dc.orderBy('d','desc').limit(1000).onSnapshot(s=>{if(s.empty&&s.metadata.fromCache)return;S.days={};s.docs.forEach(x=>S.days[x.id]=x.data());gd=true;derive();ok('d',s)},dead)}
 function watch(db){db.collection('players').limit(200).onSnapshot(s=>{liveP={};s.docs.forEach(d=>liveP[d.id]=d.data());if(booted&&/rank|friends/.test(S.tab))render()},()=>{})}
 function note(t){$('note').textContent=t;$('note').hidden=!t}
@@ -1331,7 +1559,7 @@ addEventListener('hashchange',()=>{if($('dlg').open)$('dlg').close();if($('vs').
   const go=()=>{document.body.classList.add('enter');clearTimeout(et);et=setTimeout(()=>document.body.classList.remove('enter'),900);render();scrollTo(0,y)};
   if(document.startViewTransition&&!calm&&booted){const v=document.startViewTransition(go);v.ready.catch(()=>{});v.finished.catch(()=>{})}else go()});
 $('q').addEventListener('input',()=>{liftsView();if(scrollY)scrollTo(0,0);snap()});
-document.addEventListener('click',async e=>{const c=e.target.closest('[data-pv],[data-cl],[data-plus],[data-buy],[data-on],[data-early],[data-need],[data-clr],[data-lb],[data-lg],[data-cmp],[data-swap],[data-to],[data-vs],[data-unf],[data-e],[data-hub],[data-m],[data-x],[data-edit],[data-del],[data-rmx],[data-win],[data-wout]');if(!c)return;const d=c.dataset;
+document.addEventListener('click',async e=>{const c=e.target.closest('[data-pv],[data-cl],[data-plus],[data-buy],[data-on],[data-early],[data-need],[data-clr],[data-lb],[data-lg],[data-cmp],[data-swap],[data-to],[data-vs],[data-unf],[data-e],[data-hub],[data-m],[data-x],[data-edit],[data-del],[data-rmx],[data-win],[data-wout],[data-wmore]');if(!c)return;const d=c.dataset;
   if(d.pv)preview(d.pv);
   else if(d.plus)plusPop(d.plus);
   else if(d.early){early[d.early]=1;render()}
@@ -1339,6 +1567,7 @@ document.addEventListener('click',async e=>{const c=e.target.closest('[data-pv],
   else if('need' in d)needer(d.need);
   else if('clr' in d){$('q').value='';liftsView();scrollTo(0,0);snap()}
   else if(d.lb){lbKey=d.lb;const x=$('lbf').scrollLeft;friendsView();$('lbf').scrollLeft=x}
+  else if('wmore' in d)moreW(c);
   else if('win' in d)ask('Join the world ranking?','Everyone on Ranked Gym will see your player name and your ranks. They never see your lifts, email, body weight, height or age.','Join',async()=>{await setWorld(true);toast("You're in the world ranking")});
   else if('wout' in d)ask('Leave the world ranking?','Your name and ranks come off it. Friends and leagues stay the same.','Leave',async()=>{await setWorld(false);toast('You left the world ranking')});
   else if(d.swap)swapper(+d.swap);
@@ -1368,7 +1597,7 @@ function boot(){booted=true;CLOUD?.look.share(look());$('q').value=kept.q||'';S.
 async function start(d){kept=d||{};
   if(CLOUD)return CLOUD.start({open:dbStore,friends:o=>{liveP=o;if(booted&&/rank|friends/.test(S.tab))render()},importAll:async t=>{const o=readAll(t);if(!o)return 0;if(!S.p?.player)o.p.player={name:CLOUD.name(),show:false,pid:uid()};await store.bulk(o);render();return o.n||1},hasProfile:()=>!!S.p?.kg,paid:o=>{PAID=o||{};if(booted){CLOUD.look.share(look());render()}},render,toast,note,ask,leagues:o=>{liveL=o;if(booted&&/rank|friends/.test(S.tab))render()},openLeague:id=>{location.hash='friends';lg=id;if(S.tab==='friends')pickLeague(id)},
     // what a league stores about this person; picks a player name first if they have none
-    pack:()=>S.p?.player?pack():null,ready:async()=>{if(!S.p.player)await store.profile({player:{name:CLOUD.name(),show:false,pid:uid()}});return pack()}});
+    pack:()=>S.p?.player?packL():null,ready:async()=>{if(!S.p.player)await store.profile({player:{name:CLOUD.name(),show:false,pid:uid()}});await sync();return packL()}});
   if(!window.claude?.use)return localStore('Your sets are saved on this device only.');
   const slow=setTimeout(()=>note('Still connecting to your saved lifts.'),10000);
   const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const me=db&&user?await user.id():null;clearTimeout(slow);note('');
